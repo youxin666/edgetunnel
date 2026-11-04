@@ -1,0 +1,40 @@
+name: Deploy Rowan edgetunnel Worker
+
+on:
+  workflow_run:
+    workflows: [Upstream Sync]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - _worker.js
+      - .github/workflows/deploy-rowan-worker.yml
+      - tools/deploy-rowan-worker.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rowan-edgetunnel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check Worker syntax
+        run: node --input-type=module --check < _worker.js
+      - name: Deploy and verify panel
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_ROWANWEBBER }}
+        run: node tools/deploy-rowan-worker.mjs
