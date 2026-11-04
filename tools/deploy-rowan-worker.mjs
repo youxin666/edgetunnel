@@ -53,7 +53,7 @@ const changelog = await readFile('CHANGELOG', 'utf8');
 const expectedVersion = changelog.match(/^##\s+\[2\.1\.(\d+)\]/m)?.[1];
 if (!expectedVersion) throw new Error('Cannot identify upstream version');
 const sourceHash = createHash('sha256').update(source).digest('hex');
-const message = `Auto-update edgetunnel v2.1.${expectedVersion} sha256:${sourceHash}`;
+const message = `v2.1.${expectedVersion} src:${sourceHash.slice(0, 16)}`;
 const deployments = await api('/deployments');
 const previous = deployments.deployments[0];
 if (!previous?.versions?.length) throw new Error('No rollback deployment is available');
